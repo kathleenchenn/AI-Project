@@ -72,18 +72,44 @@ export function hydrateProduct(p: Product) {
   };
 }
 
-export function searchProducts(merchantId: string, query: string, limit = 5): HydratedProduct[] {
-  const q = query.toLowerCase();
-  const tokens = q.split(/\s+/).filter(Boolean);
-  if (tokens.length === 0) return listProducts(merchantId).slice(0, limit).map(hydrateProduct);
+// CJK-aware tokenizer: whitespace tokens + per-character + character bigrams.
+function tokenize(text: string): string[] {
+  const lower = text.toLowerCase();
+  const out = new Set<string>();
+  for (const t of lower.split(/[\s,.;:!?，。；：！？、()\[\]{}「」『』]+/).filter(Boolean)) {
+    out.add(t);
+  }
+  // Pull contiguous CJK runs and emit per-char + bigrams.
+  const cjk = lower.match(/[㐀-鿿]+/g) ?? [];
+  for (const run of cjk) {
+    for (let i = 0; i < run.length; i++) {
+      out.add(run[i]);
+      if (i + 1 < run.length) out.add(run.slice(i, i + 2));
+    }
+  }
+  return Array.from(out).filter((t) => t.length > 0);
+}
 
-  const scored = listProducts(merchantId)
+export function searchProducts(merchantId: string, query: string, limit = 5): HydratedProduct[] {
+  const all = listProducts(merchantId);
+  const tokens = tokenize(query);
+  if (tokens.length === 0) return all.slice(0, limit).map(hydrateProduct);
+
+  const scored = all
     .map((p) => {
-      const haystack = [p.name, p.description ?? "", p.tags.join(" ")].join(" ").toLowerCase();
+      const name = p.name.toLowerCase();
+      const desc = (p.description ?? "").toLowerCase();
+      const tags = p.tags.join(" ").toLowerCase();
       let score = 0;
       for (const t of tokens) {
-        if (haystack.includes(t)) score += 1;
-        if (p.name.toLowerCase().includes(t)) score += 1;
+        if (name.includes(t)) score += 3;
+        if (tags.includes(t)) score += 2;
+        if (desc.includes(t)) score += 1;
+        // Bigrams (length 2) are stronger CJK signals than single chars.
+        if (t.length >= 2) {
+          if (name.includes(t)) score += 2;
+          if (tags.includes(t)) score += 1;
+        }
       }
       return { p, score };
     })
@@ -92,8 +118,10 @@ export function searchProducts(merchantId: string, query: string, limit = 5): Hy
     .slice(0, limit);
 
   if (scored.length === 0) {
-    // Fallback: return any active products so the model has something to ground on.
-    return listProducts(merchantId).slice(0, Math.min(limit, 3)).map((p) => hydrateProduct(p));
+    // No keyword hit — surface the FULL catalogue so the assistant can reason
+    // by use-case (e.g. "latte" → recommend a dark roast that pairs with milk).
+    // Returning only the first 3 made every miss look identical.
+    return all.slice(0, Math.min(limit * 2, all.length)).map(hydrateProduct);
   }
 
   return scored.map((s) => hydrateProduct(s.p));

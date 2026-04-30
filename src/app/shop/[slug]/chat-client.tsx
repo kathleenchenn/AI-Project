@@ -48,11 +48,15 @@ export function ChatClient({ slug }: { slug: string }) {
   function submit(text: string) {
     if (!text.trim() && !pendingImage) return;
     if (pendingImage) {
+      const note = text.trim();
+      const promptText = note
+        ? `${note}（請先描述照片中飲品/物品的種類、色調與使用情境，再用具體的關鍵字呼叫 searchProducts 找出店內最相近的選擇。）`
+        : "請先用 1–2 句描述這張照片中的飲品或物品 — 是拿鐵、美式、手沖、冰飲、還是器具？色調與情境如何？接著用具體關鍵字（例如「拿鐵 深焙 加奶」或「美式 黑咖啡 淺焙」）呼叫 searchProducts，找出店內最相近的咖啡豆。";
       sendMessage({
         role: "user",
         parts: [
           { type: "file", url: pendingImage.dataUrl, mediaType: pendingImage.mediaType },
-          { type: "text", text: text.trim() || "店內最接近這張照片的是哪一款？" },
+          { type: "text", text: promptText },
         ],
       });
       setPendingImage(null);

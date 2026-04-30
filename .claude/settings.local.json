@@ -14,7 +14,8 @@
       "Bash(git -c commit.gpgsign=false commit -q -m \"Redesign frontend in editorial coffee-culture aesthetic\")",
       "Bash(git -c commit.gpgsign=false commit -q -m \"Silence Next.js dev warnings \\(typedRoutes, turbopack.root\\)\")",
       "Bash(git push *)",
-      "Bash(git -c commit.gpgsign=false commit -q -m \"Refactor UI to minimalist Traditional Chinese \\(Noto Sans TC\\)\")"
+      "Bash(git -c commit.gpgsign=false commit -q -m \"Refactor UI to minimalist Traditional Chinese \\(Noto Sans TC\\)\")",
+      "Bash(git -c commit.gpgsign=false commit -q -m \"Fix image-based recommendations: CJK tokenizer, drink-style tags, stricter image prompt\")"
     ]
   }
 }
