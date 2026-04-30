@@ -2,9 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Sparkles, AlertTriangle, TrendingUp, Lightbulb } from "lucide-react";
 
 type Insight = {
   id: string;
@@ -47,137 +45,138 @@ export function InsightsClient({ initialInsights }: { initialInsights: Insight[]
   const latest = insights[0];
 
   return (
-    <div className="mt-6 space-y-6">
-      <div className="flex items-center gap-3">
-        <Button onClick={generate} disabled={loading} variant="accent">
-          <Sparkles size={14} />
-          {loading ? "Analyzing conversations…" : insights.length === 0 ? "Generate first report" : "Generate fresh report"}
+    <div className="mt-10 space-y-12">
+      <div className="flex items-center gap-4 border-y border-[--color-rule] py-4">
+        <Button onClick={generate} disabled={loading} variant="accent" shape="rect">
+          {loading
+            ? "Reading the volume…"
+            : insights.length === 0
+              ? "Compose this week's letter"
+              : "Compose a fresh letter"}
         </Button>
-        {error && <span className="text-xs text-[--color-danger]">{error}</span>}
+        {error && <span className="font-mono text-[11px] uppercase tracking-wider text-[--color-warn]">{error}</span>}
       </div>
 
       {!latest && !loading && (
-        <Card>
-          <CardContent className="py-10 text-center text-sm text-[--color-muted-fg]">
-            No reports yet. Click <span className="font-medium text-[--color-fg]">Generate first report</span> to summarize the seeded conversations.
-          </CardContent>
-        </Card>
+        <div className="border border-dashed border-[--color-rule] py-16 text-center">
+          <p className="font-display italic text-[20px] text-[--color-ink-faint]">
+            No letter yet. Press the button above to compose one.
+          </p>
+        </div>
       )}
 
       {latest && (
-        <>
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Executive summary</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm leading-relaxed">{latest.payload.summary}</p>
-              <div className="mt-4 flex gap-1.5">
-                <SentimentBar label="Positive" value={latest.payload.sentiment.positive} className="bg-[--color-accent]" />
-                <SentimentBar label="Neutral" value={latest.payload.sentiment.neutral} className="bg-[--color-muted]" />
-                <SentimentBar label="Negative" value={latest.payload.sentiment.negative} className="bg-[--color-danger]" />
-              </div>
-            </CardContent>
-          </Card>
+        <article className="rise">
+          {/* Lede */}
+          <header className="grid grid-cols-12 gap-6 border-b border-[--color-ink] pb-6">
+            <div className="col-span-12 lg:col-span-3">
+              <div className="eyebrow">Volume {insights.length}</div>
+              <div className="folio mt-2 italic">{new Date(latest.generatedAt).toLocaleDateString()}</div>
+              <div className="folio">{latest.conversationCount} conversations</div>
+            </div>
+            <div className="col-span-12 lg:col-span-9">
+              <div className="eyebrow mb-3">A summary, in plain prose</div>
+              <p className="dropcap font-display text-[22px] italic leading-[1.45] text-[--color-ink]">
+                {latest.payload.summary}
+              </p>
+            </div>
+          </header>
 
-          <div className="grid gap-4 lg:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-sm">
-                  <TrendingUp size={14} /> Top themes
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
+          {/* Sentiment ribbon */}
+          <section className="mt-8">
+            <div className="folio mb-2">SENTIMENT, BY VOLUME</div>
+            <div className="flex h-1 w-full overflow-hidden">
+              <div className="bg-[--color-leaf] hairline" style={{ width: `${latest.payload.sentiment.positive}%` }} />
+              <div className="bg-[--color-rule]" style={{ width: `${latest.payload.sentiment.neutral}%` }} />
+              <div className="bg-[--color-warn]" style={{ width: `${latest.payload.sentiment.negative}%` }} />
+            </div>
+            <div className="mt-2 flex justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-[--color-ink-faint]">
+              <span>positive · {latest.payload.sentiment.positive}%</span>
+              <span>neutral · {latest.payload.sentiment.neutral}%</span>
+              <span>negative · {latest.payload.sentiment.negative}%</span>
+            </div>
+          </section>
+
+          {/* Body — 12-col asymmetric editorial */}
+          <div className="mt-12 grid grid-cols-12 gap-x-8 gap-y-12">
+            {/* Themes */}
+            <section className="col-span-12 lg:col-span-6 lg:border-r lg:pr-8">
+              <div className="eyebrow mb-4"><span className="ornament">§</span> Frequently spoken of</div>
+              <ol className="editorial space-y-5">
                 {latest.payload.topThemes.map((t, i) => (
-                  <div key={i} className="border-b border-[--color-border] pb-2 last:border-0 last:pb-0">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium">{t.theme}</span>
-                      <Badge variant="muted">{t.count} mention{t.count === 1 ? "" : "s"}</Badge>
+                  <li key={i}>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="font-display text-[19px] italic">{t.theme}</span>
+                      <Badge variant="paper">{t.count}×</Badge>
                     </div>
-                    <p className="mt-1 text-xs italic text-[--color-muted-fg]">&ldquo;{t.example}&rdquo;</p>
-                  </div>
+                    <p className="mt-1 text-[13px] italic leading-relaxed text-[--color-ink-faint]">
+                      &ldquo;{t.example}&rdquo;
+                    </p>
+                  </li>
                 ))}
-              </CardContent>
-            </Card>
+              </ol>
+            </section>
 
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-sm">
-                  <AlertTriangle size={14} /> Missing products
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {latest.payload.missingProducts.length === 0 ? (
-                  <p className="text-sm text-[--color-muted-fg]">No clear demand for items you don&apos;t carry.</p>
-                ) : (
-                  latest.payload.missingProducts.map((m, i) => (
-                    <div key={i} className="border-b border-[--color-border] pb-2 last:border-0 last:pb-0">
-                      <div className="text-sm font-medium">{m.description}</div>
-                      <p className="mt-1 text-xs text-[--color-muted-fg]">{m.demandSignal}</p>
-                    </div>
-                  ))
-                )}
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-sm">
-                  <AlertTriangle size={14} /> Frustrations
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {latest.payload.frustrations.map((f, i) => (
-                  <div key={i} className="border-b border-[--color-border] pb-2 last:border-0 last:pb-0">
-                    <div className="flex items-center gap-2">
-                      <Badge variant={f.severity === "high" ? "danger" : f.severity === "medium" ? "muted" : "muted"}>
-                        {f.severity}
-                      </Badge>
-                      <span className="text-sm font-medium">{f.topic}</span>
-                    </div>
-                    <p className="mt-1 text-xs italic text-[--color-muted-fg]">&ldquo;{f.example}&rdquo;</p>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-sm">
-                  <Lightbulb size={14} /> Recommendations
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ul className="space-y-2 text-sm">
-                  {latest.payload.recommendations.map((r, i) => (
-                    <li key={i} className="flex gap-2">
-                      <span className="text-[--color-accent]">→</span>
-                      <span>{r}</span>
+            {/* Missing */}
+            <section className="col-span-12 lg:col-span-6">
+              <div className="eyebrow mb-4">
+                <span className="ornament">☞</span> Asked for, not yet stocked
+              </div>
+              {latest.payload.missingProducts.length === 0 ? (
+                <p className="font-display italic text-[18px] text-[--color-ink-faint]">
+                  No clear demand for items you don&apos;t carry — your shelf is well-tuned this week.
+                </p>
+              ) : (
+                <ol className="editorial space-y-5">
+                  {latest.payload.missingProducts.map((m, i) => (
+                    <li key={i}>
+                      <div className="font-display text-[19px] italic">{m.description}</div>
+                      <p className="mt-1 text-[13px] leading-relaxed text-[--color-ink-faint]">
+                        {m.demandSignal}
+                      </p>
                     </li>
                   ))}
-                </ul>
-              </CardContent>
-            </Card>
+                </ol>
+              )}
+            </section>
+
+            {/* Frustrations */}
+            <section className="col-span-12 lg:col-span-6 lg:border-r lg:pr-8">
+              <div className="eyebrow mb-4"><span className="ornament">※</span> Where the prose snagged</div>
+              <ol className="editorial space-y-5">
+                {latest.payload.frustrations.map((f, i) => (
+                  <li key={i}>
+                    <div className="flex items-baseline gap-2">
+                      <Badge variant={f.severity === "high" ? "warn" : "paper"}>{f.severity}</Badge>
+                      <span className="font-display text-[19px] italic">{f.topic}</span>
+                    </div>
+                    <p className="mt-1 text-[13px] italic leading-relaxed text-[--color-ink-faint]">
+                      &ldquo;{f.example}&rdquo;
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            {/* Recommendations */}
+            <section className="col-span-12 lg:col-span-6">
+              <div className="eyebrow mb-4"><span className="ornament">✦</span> Suggested next moves</div>
+              <ol className="editorial space-y-4">
+                {latest.payload.recommendations.map((r, i) => (
+                  <li key={i} className="font-display text-[18px] italic leading-snug text-[--color-ink]">
+                    {r}
+                  </li>
+                ))}
+              </ol>
+            </section>
           </div>
 
-          <div className="text-[11px] text-[--color-muted-fg]">
-            Generated {new Date(latest.generatedAt).toLocaleString()} from {latest.conversationCount} conversation
-            {latest.conversationCount === 1 ? "" : "s"}.
-          </div>
-        </>
+          <footer className="mt-16 flex items-center justify-between border-t border-[--color-ink] pt-3">
+            <div className="folio">— Composed by the assistant</div>
+            <div className="folio italic">{new Date(latest.generatedAt).toLocaleString()}</div>
+          </footer>
+        </article>
       )}
-    </div>
-  );
-}
-
-function SentimentBar({ label, value, className }: { label: string; value: number; className: string }) {
-  return (
-    <div className="flex-1">
-      <div className={`h-1.5 rounded-full ${className}`} style={{ width: `${value}%` }} />
-      <div className="mt-1 flex items-center justify-between text-[10px] text-[--color-muted-fg]">
-        <span>{label}</span>
-        <span>{value}%</span>
-      </div>
     </div>
   );
 }

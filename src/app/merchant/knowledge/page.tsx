@@ -9,20 +9,34 @@ export default function KnowledgePage() {
   const chunks = getStore().knowledgeChunks.filter((c) => c.merchantId === merchant.id);
 
   return (
-    <div className="px-8 py-7">
-      <h1 className="text-2xl font-semibold tracking-tight">Knowledge</h1>
-      <p className="mt-1 text-sm text-[--color-muted-fg]">
-        Sources the AI uses to answer brand, policy, and FAQ questions.
+    <div className="px-12 py-10">
+      <div className="flex items-end justify-between border-b border-[--color-ink] pb-3">
+        <div>
+          <div className="eyebrow">Chapter 03</div>
+          <h1 className="mt-1 font-display text-[58px] font-light leading-none tracking-tight">
+            <span className="font-display-soft italic text-[--color-accent]">House</span> Notes
+          </h1>
+        </div>
+      </div>
+
+      <p className="mt-6 max-w-[40rem] text-[15px] leading-relaxed italic text-[--color-ink-soft]">
+        Brand voice, policies, and the small lore the assistant draws upon when a question wanders past the shelf.
       </p>
-      <div className="mt-6 space-y-2">
-        {chunks.map((c) => (
-          <div key={c.id} className="rounded-[--radius-md] border border-[--color-border] p-4">
-            <div className="flex items-center gap-2">
-              <Badge variant="muted">{c.kind}</Badge>
-              <span className="text-sm font-medium">{c.title}</span>
+
+      <div className="mt-12 grid gap-6 lg:grid-cols-2">
+        {chunks.map((c, i) => (
+          <article
+            key={c.id}
+            className="border-l border-[--color-rule] pl-6 rise"
+            style={{ animationDelay: `${i * 50}ms` }}
+          >
+            <div className="flex items-baseline justify-between">
+              <Badge variant="paper">{c.kind}</Badge>
+              <span className="folio">№ {String(i + 1).padStart(2, "0")}</span>
             </div>
-            <p className="mt-2 text-sm text-[--color-muted-fg]">{c.content}</p>
-          </div>
+            <h3 className="mt-2 font-display text-[22px] italic">{c.title}</h3>
+            <p className="mt-3 text-[14px] leading-[1.7] text-[--color-ink-soft]">{c.content}</p>
+          </article>
         ))}
       </div>
     </div>

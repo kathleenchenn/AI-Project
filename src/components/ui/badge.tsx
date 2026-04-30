@@ -1,24 +1,28 @@
 import * as React from "react";
 import { cn } from "@/lib/cn";
 
-type Variant = "default" | "muted" | "accent" | "danger";
+type Variant = "ink" | "paper" | "accent" | "leaf" | "warn";
 
 const variants: Record<Variant, string> = {
-  default: "bg-[--color-fg] text-[--color-bg]",
-  muted: "bg-[--color-muted] text-[--color-muted-fg]",
-  accent: "bg-[--color-accent] text-[--color-accent-fg]",
-  danger: "bg-[--color-danger] text-white",
+  ink: "bg-[--color-ink] text-[--color-paper]",
+  paper:
+    "border border-[--color-rule] bg-transparent text-[--color-ink-soft]",
+  accent:
+    "border border-[--color-accent]/60 bg-[--color-accent]/10 text-[--color-accent-deep]",
+  leaf:
+    "border border-[--color-leaf]/50 bg-[--color-leaf]/10 text-[--color-leaf]",
+  warn: "bg-[--color-warn] text-[--color-paper]",
 };
 
 export function Badge({
   className,
-  variant = "default",
+  variant = "paper",
   ...props
 }: React.HTMLAttributes<HTMLSpanElement> & { variant?: Variant }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium",
+        "inline-flex items-center font-mono uppercase tracking-[0.14em] text-[10px] px-1.5 py-0.5 rounded-[--radius-xs]",
         variants[variant],
         className
       )}

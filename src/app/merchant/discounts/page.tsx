@@ -9,20 +9,38 @@ export default function DiscountsPage() {
   const rules = getStore().discountRules.filter((r) => r.merchantId === merchant.id);
 
   return (
-    <div className="px-8 py-7">
-      <h1 className="text-2xl font-semibold tracking-tight">Discounts</h1>
-      <p className="mt-1 text-sm text-[--color-muted-fg]">Rules the AI quotes when customers ask about deals.</p>
+    <div className="px-12 py-10">
+      <div className="flex items-end justify-between border-b border-[--color-ink] pb-3">
+        <div>
+          <div className="eyebrow">Chapter 05</div>
+          <h1 className="mt-1 font-display text-[58px] font-light leading-none tracking-tight">
+            <span className="font-display-soft italic text-[--color-accent]">Indulgences</span>
+          </h1>
+        </div>
+      </div>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        {rules.map((r) => (
-          <div key={r.id} className="rounded-[--radius-md] border border-[--color-border] p-4">
-            <div className="flex items-center justify-between">
-              <span className="font-medium">{r.name}</span>
-              <Badge variant={r.active ? "accent" : "muted"}>{r.active ? "active" : "off"}</Badge>
+      <p className="mt-6 max-w-[40rem] text-[15px] leading-relaxed italic text-[--color-ink-soft]">
+        Standing offers the assistant may quote, evaluated server-side. The model paraphrases — never invents — these terms.
+      </p>
+
+      <div className="mt-12 grid gap-6 lg:grid-cols-2">
+        {rules.map((r, i) => (
+          <div
+            key={r.id}
+            className="border border-[--color-rule] bg-[--color-paper-deep]/30 p-6 rise"
+            style={{ animationDelay: `${i * 80}ms` }}
+          >
+            <div className="flex items-baseline justify-between">
+              <span className="folio text-[--color-accent]">№ {String(i + 1).padStart(2, "0")}</span>
+              <Badge variant={r.active ? "leaf" : "paper"}>{r.active ? "in force" : "withdrawn"}</Badge>
             </div>
-            <pre className="mt-2 overflow-x-auto rounded-[--radius-sm] bg-[--color-muted] p-2 font-mono text-[11px] text-[--color-muted-fg]">
-              {JSON.stringify(r.config, null, 2)}
-            </pre>
+            <h3 className="mt-3 font-display text-[24px] italic leading-tight">{r.name}</h3>
+            <div className="mt-4 border-t border-[--color-rule] pt-3">
+              <div className="folio mb-1.5">terms</div>
+              <pre className="overflow-x-auto font-mono text-[11px] leading-relaxed text-[--color-ink-soft]">
+                {JSON.stringify(r.config, null, 2)}
+              </pre>
+            </div>
           </div>
         ))}
       </div>
