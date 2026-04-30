@@ -10,34 +10,30 @@ export default function DiscountsPage() {
 
   return (
     <div className="px-12 py-10">
-      <div className="flex items-end justify-between border-b border-[--color-ink] pb-3">
-        <div>
-          <div className="eyebrow">Chapter 05</div>
-          <h1 className="mt-1 font-display text-[58px] font-light leading-none tracking-tight">
-            <span className="font-display-soft italic text-[--color-accent]">Indulgences</span>
-          </h1>
-        </div>
+      <div className="border-b border-[--color-rule] pb-4">
+        <div className="label">第 05 章</div>
+        <h1 className="mt-2 text-[36px] font-extralight tracking-tight">優惠</h1>
       </div>
 
-      <p className="mt-6 max-w-[40rem] text-[15px] leading-relaxed italic text-[--color-ink-soft]">
-        Standing offers the assistant may quote, evaluated server-side. The model paraphrases — never invents — these terms.
+      <p className="mt-6 max-w-[40rem] text-[14px] leading-relaxed text-[--color-fg-soft]">
+        商家可定義的優惠規則。助理只會引述、永遠不會自行創造折扣或代碼。
       </p>
 
       <div className="mt-12 grid gap-6 lg:grid-cols-2">
         {rules.map((r, i) => (
           <div
             key={r.id}
-            className="border border-[--color-rule] bg-[--color-paper-deep]/30 p-6 rise"
-            style={{ animationDelay: `${i * 80}ms` }}
+            className="border border-[--color-rule] p-6 fade-up"
+            style={{ animationDelay: `${i * 60}ms` }}
           >
             <div className="flex items-baseline justify-between">
-              <span className="folio text-[--color-accent]">№ {String(i + 1).padStart(2, "0")}</span>
-              <Badge variant={r.active ? "leaf" : "paper"}>{r.active ? "in force" : "withdrawn"}</Badge>
+              <span className="label num">{String(i + 1).padStart(2, "0")}</span>
+              <Badge variant={r.active ? "ok" : "outline"}>{r.active ? "啟用中" : "已停用"}</Badge>
             </div>
-            <h3 className="mt-3 font-display text-[24px] italic leading-tight">{r.name}</h3>
+            <h3 className="mt-3 text-[18px] font-normal">{r.name}</h3>
             <div className="mt-4 border-t border-[--color-rule] pt-3">
-              <div className="folio mb-1.5">terms</div>
-              <pre className="overflow-x-auto font-mono text-[11px] leading-relaxed text-[--color-ink-soft]">
+              <div className="label mb-2">條款</div>
+              <pre className="overflow-x-auto font-mono text-[11px] leading-relaxed text-[--color-fg-soft]">
                 {JSON.stringify(r.config, null, 2)}
               </pre>
             </div>

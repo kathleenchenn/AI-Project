@@ -10,32 +10,28 @@ export default function KnowledgePage() {
 
   return (
     <div className="px-12 py-10">
-      <div className="flex items-end justify-between border-b border-[--color-ink] pb-3">
-        <div>
-          <div className="eyebrow">Chapter 03</div>
-          <h1 className="mt-1 font-display text-[58px] font-light leading-none tracking-tight">
-            <span className="font-display-soft italic text-[--color-accent]">House</span> Notes
-          </h1>
-        </div>
+      <div className="border-b border-[--color-rule] pb-4">
+        <div className="label">第 03 章</div>
+        <h1 className="mt-2 text-[36px] font-extralight tracking-tight">知識庫</h1>
       </div>
 
-      <p className="mt-6 max-w-[40rem] text-[15px] leading-relaxed italic text-[--color-ink-soft]">
-        Brand voice, policies, and the small lore the assistant draws upon when a question wanders past the shelf.
+      <p className="mt-6 max-w-[40rem] text-[14px] leading-relaxed text-[--color-fg-soft]">
+        品牌語氣、政策、常見問題。當顧客問題超出商品範疇時，助理會參考這些內容。
       </p>
 
-      <div className="mt-12 grid gap-6 lg:grid-cols-2">
+      <div className="mt-12 grid gap-x-12 gap-y-8 lg:grid-cols-2">
         {chunks.map((c, i) => (
           <article
             key={c.id}
-            className="border-l border-[--color-rule] pl-6 rise"
-            style={{ animationDelay: `${i * 50}ms` }}
+            className="border-l border-[--color-rule] pl-6 fade-up"
+            style={{ animationDelay: `${i * 40}ms` }}
           >
             <div className="flex items-baseline justify-between">
-              <Badge variant="paper">{c.kind}</Badge>
-              <span className="folio">№ {String(i + 1).padStart(2, "0")}</span>
+              <Badge variant="outline">{c.kind}</Badge>
+              <span className="label num">{String(i + 1).padStart(2, "0")}</span>
             </div>
-            <h3 className="mt-2 font-display text-[22px] italic">{c.title}</h3>
-            <p className="mt-3 text-[14px] leading-[1.7] text-[--color-ink-soft]">{c.content}</p>
+            <h3 className="mt-2 text-[16px] font-normal">{c.title}</h3>
+            <p className="mt-2 text-[13px] leading-[1.75] text-[--color-fg-soft]">{c.content}</p>
           </article>
         ))}
       </div>

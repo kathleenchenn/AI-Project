@@ -11,22 +11,16 @@ export default function InsightsPage() {
 
   return (
     <div className="px-12 py-10">
-      <div className="flex items-end justify-between border-b border-[--color-ink] pb-3">
+      <div className="flex items-end justify-between border-b border-[--color-rule] pb-4">
         <div>
-          <div className="eyebrow">Chapter 06</div>
-          <h1 className="mt-1 font-display text-[58px] font-light leading-none tracking-tight">
-            The <span className="font-display-soft italic text-[--color-accent]">Weekly Letter</span>
-          </h1>
+          <div className="label">第 06 章</div>
+          <h1 className="mt-2 text-[36px] font-extralight tracking-tight">週報洞察</h1>
         </div>
-        <div className="text-right">
-          <div className="folio">{conversations.length} threads collected</div>
-          <div className="folio italic mt-1">a quiet précis</div>
-        </div>
+        <div className="label num">已收集 {conversations.length} 段對話</div>
       </div>
 
-      <p className="mt-6 max-w-[42rem] text-[15px] leading-relaxed italic text-[--color-ink-soft]">
-        Every conversation is a small act of feedback. We&apos;ve asked the assistant to read the volume, distill it,
-        and write you a brief — themes, frustrations, signals of demand for things you do not yet sell.
+      <p className="mt-6 max-w-[42rem] text-[14px] leading-relaxed text-[--color-fg-soft]">
+        助理會閱讀近期的所有對話，提煉出主題、情緒、缺貨需求與建議行動。
       </p>
 
       <InsightsClient initialInsights={JSON.parse(JSON.stringify(insights))} />

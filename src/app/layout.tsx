@@ -1,41 +1,30 @@
 import type { Metadata } from "next";
-import { Fraunces, Newsreader, JetBrains_Mono } from "next/font/google";
+import { Noto_Sans_TC, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const fraunces = Fraunces({
+const noto = Noto_Sans_TC({
   subsets: ["latin"],
-  variable: "--font-display",
-  axes: ["SOFT", "WONK", "opsz"],
-  display: "swap",
-});
-
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  variable: "--font-body",
-  weight: ["300", "400", "500", "600"],
-  style: ["normal", "italic"],
+  weight: ["200", "300", "400", "500"],
+  variable: "--font-sans",
   display: "swap",
 });
 
 const mono = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-mono",
   weight: ["400", "500"],
+  variable: "--font-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Demo Coffee Co. — A Quiet AI Storefront",
-  description: "An AI assistant and merchant studio for small batch commerce.",
+  title: "示範咖啡 · AI 商務助理",
+  description: "兩個介面，一套智能：商家後台與顧客對話商店。",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${newsreader.variable} ${mono.variable}`}>
-      <body>
-        <div className="grain" aria-hidden />
-        {children}
-      </body>
+    <html lang="zh-Hant" className={`${noto.variable} ${mono.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }

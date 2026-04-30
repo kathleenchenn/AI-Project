@@ -57,16 +57,16 @@ export async function POST() {
   const { object } = await generateObject({
     model: google("gemini-2.5-flash"),
     schema,
-    system: `You are an analyst summarizing customer conversations for a small merchant. Be specific and quantitative. Cite real examples from the transcripts. If the conversations are off-topic for this merchant's catalog, note it as a missingProduct only if there's a real signal (multiple mentions or strong language).`,
-    prompt: `MERCHANT: ${merchant.name}
+    system: `你是一位協助小型商家分析顧客對話的分析師。**所有輸出（summary、theme、example、recommendation 等）一律以繁體中文（台灣用語）撰寫**。要具體、量化，並引用對話中的實例（example 欄位請保留顧客原話）。若顧客提到本店不販售的商品，僅在訊號明確時（多次提及或情緒強烈）列入 missingProducts。`,
+    prompt: `商家：${merchant.name}
 
-CATALOG:
+目錄：
 ${catalog}
 
-CONVERSATIONS (${conversations.length} total):
+對話（共 ${conversations.length} 段）：
 ${transcript}
 
-Produce the structured insight report.`,
+請產出結構化的洞察報告，全文使用繁體中文。`,
   });
 
   const insight = repo.saveInsight({

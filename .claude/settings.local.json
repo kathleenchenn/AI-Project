@@ -11,7 +11,10 @@
       "Bash(git init *)",
       "Bash(git add *)",
       "Bash(git -c commit.gpgsign=false commit -q -m \"Initial commit: AI commerce assistant \\(mock-mode demo\\)\")",
-      "Bash(git -c commit.gpgsign=false commit -q -m \"Redesign frontend in editorial coffee-culture aesthetic\")"
+      "Bash(git -c commit.gpgsign=false commit -q -m \"Redesign frontend in editorial coffee-culture aesthetic\")",
+      "Bash(git -c commit.gpgsign=false commit -q -m \"Silence Next.js dev warnings \\(typedRoutes, turbopack.root\\)\")",
+      "Bash(git push *)",
+      "Bash(git -c commit.gpgsign=false commit -q -m \"Refactor UI to minimalist Traditional Chinese \\(Noto Sans TC\\)\")"
     ]
   }
 }

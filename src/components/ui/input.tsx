@@ -6,7 +6,7 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
     <input
       ref={ref}
       className={cn(
-        "flex h-10 w-full bg-transparent border-b border-[--color-rule] py-1 text-[14px] font-body italic placeholder:italic placeholder:text-[--color-ink-faint] focus-visible:outline-none focus-visible:border-[--color-ink] disabled:cursor-not-allowed disabled:opacity-50 transition-colors",
+        "flex h-10 w-full bg-transparent border-b border-[--color-rule] py-1 text-[14px] placeholder:text-[--color-fg-faint] focus-visible:outline-none focus-visible:border-[--color-fg] disabled:cursor-not-allowed disabled:opacity-40 transition-colors",
         className
       )}
       {...props}
@@ -20,7 +20,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTML
     <textarea
       ref={ref}
       className={cn(
-        "flex min-h-[64px] w-full bg-transparent border-b border-[--color-rule] py-2 text-[14px] font-body italic placeholder:italic placeholder:text-[--color-ink-faint] focus-visible:outline-none focus-visible:border-[--color-ink] disabled:opacity-50",
+        "flex min-h-[64px] w-full bg-transparent border-b border-[--color-rule] py-2 text-[14px] placeholder:text-[--color-fg-faint] focus-visible:outline-none focus-visible:border-[--color-fg] disabled:opacity-40",
         className
       )}
       {...props}

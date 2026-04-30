@@ -11,21 +11,21 @@ export default async function ShopPage({ params }: { params: Promise<{ slug: str
   if (!merchant) notFound();
 
   return (
-    <main className="relative z-10 mx-auto flex h-svh max-w-[44rem] flex-col px-6">
-      <header className="flex items-center justify-between border-b border-[--color-ink] py-4">
-        <Link href="/" className="group flex items-center gap-2 text-[--color-ink-soft] hover:text-[--color-ink] transition-colors">
-          <span className="folio transition-transform group-hover:-translate-x-0.5">←</span>
-          <span className="eyebrow">Cover</span>
+    <main className="mx-auto flex h-svh max-w-[44rem] flex-col px-6">
+      <header className="flex items-center justify-between border-b border-[--color-rule] py-4">
+        <Link href="/" className="group flex items-center gap-2 text-[--color-fg-soft] hover:text-[--color-fg] transition-colors">
+          <span className="transition-transform group-hover:-translate-x-0.5">←</span>
+          <span className="label">首頁</span>
         </Link>
 
         <div className="flex flex-col items-center">
-          <span className="eyebrow">The Parlour</span>
-          <span className="mt-0.5 font-display italic text-[18px] leading-none">{merchant.name}</span>
+          <span className="label">店內</span>
+          <span className="mt-1 text-[15px]">{merchant.name}</span>
         </div>
 
-        <Link href="/merchant" className="group flex items-center gap-2 text-[--color-ink-soft] hover:text-[--color-ink] transition-colors">
-          <span className="eyebrow">Studio</span>
-          <span className="folio transition-transform group-hover:translate-x-0.5">→</span>
+        <Link href="/merchant" className="group flex items-center gap-2 text-[--color-fg-soft] hover:text-[--color-fg] transition-colors">
+          <span className="label">後台</span>
+          <span className="transition-transform group-hover:translate-x-0.5">→</span>
         </Link>
       </header>
 

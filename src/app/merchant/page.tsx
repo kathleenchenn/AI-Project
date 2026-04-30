@@ -11,32 +11,29 @@ export default function CatalogPage() {
 
   return (
     <div className="px-12 py-10">
-      <div className="flex items-end justify-between border-b border-[--color-ink] pb-3">
+      <div className="flex items-end justify-between border-b border-[--color-rule] pb-4">
         <div>
-          <div className="eyebrow">Chapter 01</div>
-          <h1 className="mt-1 font-display text-[58px] font-light leading-none tracking-tight">
-            The <span className="font-display-soft italic text-[--color-accent]">Catalogue</span>
-          </h1>
+          <div className="label">第 01 章</div>
+          <h1 className="mt-2 text-[36px] font-extralight tracking-tight">商品目錄</h1>
         </div>
         <div className="text-right">
-          <div className="folio">{products.length} entries</div>
-          <div className="folio mt-1 italic">last edition · {merchant.name}</div>
+          <div className="label num">共 {products.length} 件商品</div>
         </div>
       </div>
 
-      <p className="mt-6 max-w-[40rem] text-[15px] leading-relaxed italic text-[--color-ink-soft]">
-        A list of beans, kits, and small comforts currently offered. Stock is the only number the assistant trusts; everything below is read live from the larder.
+      <p className="mt-6 max-w-[40rem] text-[14px] leading-relaxed text-[--color-fg-soft]">
+        目前供應的咖啡豆、器具與小物。庫存為即時讀取，助理永遠不會引用過時的數據。
       </p>
 
-      <table className="mt-12 w-full border-collapse text-[14px]">
+      <table className="mt-12 w-full border-collapse text-[13px]">
         <thead>
-          <tr className="border-b border-[--color-ink] text-left">
-            <th className="py-3 pr-4 eyebrow">№</th>
-            <th className="py-3 pr-4 eyebrow">Name</th>
-            <th className="py-3 pr-4 eyebrow">Notes</th>
-            <th className="py-3 pr-4 eyebrow">Variants</th>
-            <th className="py-3 pr-4 eyebrow">From</th>
-            <th className="py-3 pr-4 eyebrow text-right">Stock</th>
+          <tr className="border-b border-[--color-fg] text-left">
+            <th className="py-3 pr-4 label">編號</th>
+            <th className="py-3 pr-4 label">名稱</th>
+            <th className="py-3 pr-4 label">標籤</th>
+            <th className="py-3 pr-4 label">規格</th>
+            <th className="py-3 pr-4 label">起價</th>
+            <th className="py-3 pr-4 label text-right">庫存</th>
           </tr>
         </thead>
         <tbody>
@@ -47,16 +44,14 @@ export default function CatalogPage() {
             return (
               <tr
                 key={p.id}
-                className="border-b border-[--color-rule] transition-colors hover:bg-[--color-paper-deep]/40 rise"
-                style={{ animationDelay: `${i * 60}ms` }}
+                className="border-b border-[--color-rule] transition-colors hover:bg-[--color-hover] fade-up"
+                style={{ animationDelay: `${i * 50}ms` }}
               >
-                <td className="py-5 pr-4 folio align-top text-[--color-accent]">
-                  {String(i + 1).padStart(2, "0")}
-                </td>
+                <td className="py-5 pr-4 label num align-top">{String(i + 1).padStart(2, "0")}</td>
                 <td className="py-5 pr-4 align-top">
-                  <div className="font-display text-[20px] italic">{p.name}</div>
+                  <div className="text-[15px]">{p.name}</div>
                   {p.description && (
-                    <div className="mt-1 line-clamp-2 max-w-[26rem] text-[12px] leading-relaxed text-[--color-ink-faint]">
+                    <div className="mt-1 line-clamp-2 max-w-[26rem] text-[12px] leading-relaxed text-[--color-fg-faint]">
                       {p.description}
                     </div>
                   )}
@@ -64,15 +59,15 @@ export default function CatalogPage() {
                 <td className="py-5 pr-4 align-top">
                   <div className="flex flex-wrap gap-1">
                     {p.tags.map((t) => (
-                      <Badge key={t} variant="paper">{t}</Badge>
+                      <Badge key={t} variant="outline">{t}</Badge>
                     ))}
                   </div>
                 </td>
-                <td className="py-5 pr-4 align-top folio">{vs.length}</td>
-                <td className="py-5 pr-4 align-top font-mono text-[12px]">{formatPrice(minPrice)}</td>
+                <td className="py-5 pr-4 align-top num text-[12px]">{vs.length}</td>
+                <td className="py-5 pr-4 align-top num text-[12px]">{formatPrice(minPrice)}</td>
                 <td className="py-5 pr-4 align-top text-right">
-                  <Badge variant={total === 0 ? "warn" : total < 10 ? "paper" : "leaf"}>
-                    {total === 0 ? "sold out" : `${total} on hand`}
+                  <Badge variant={total === 0 ? "warn" : total < 10 ? "outline" : "ok"}>
+                    {total === 0 ? "售罄" : `尚餘 ${total}`}
                   </Badge>
                 </td>
               </tr>

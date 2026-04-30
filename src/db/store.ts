@@ -1,6 +1,4 @@
-// In-memory data store used when DATABASE_URL is not set (demo mode).
-// State lives in-process: Vercel Fluid Compute reuses instances within a region,
-// so a single visitor sees consistent state during a session. Cold starts reset.
+// In-memory data store. State lives in-process and resets on cold start.
 
 import { randomUUID } from "crypto";
 
@@ -102,8 +100,8 @@ export type Insight = {
   rangeStart: string;
   rangeEnd: string;
   conversationCount: number;
-  summary: string; // markdown
-  payload: unknown; // structured data
+  summary: string;
+  payload: unknown;
 };
 
 class Store {
@@ -129,9 +127,9 @@ class Store {
     const merchant: Merchant = {
       id: "11111111-1111-1111-1111-111111111111",
       slug,
-      name: "Demo Coffee Co.",
+      name: "示範咖啡",
       brandVoice:
-        "Warm, knowledgeable, never pushy. Loves a good origin story. Avoids hype words like 'amazing' or 'incredible'.",
+        "溫暖、專業、不推銷。對單一產區的故事充滿熱情。避免使用「超棒」、「驚艷」這類過度的形容詞，傾向用具體的風味描述。",
     };
     this.merchants.push(merchant);
 
@@ -143,53 +141,48 @@ class Store {
       variants: Array<{ sku: string; attrs: Record<string, string>; price: number; onHand: number }>;
     }> = [
       {
-        name: "Sunrise Blend",
-        description:
-          "A bright, citrusy light roast with notes of orange peel and honey. Single-origin Ethiopia Yirgacheffe.",
-        tags: ["light-roast", "single-origin", "ethiopia", "fruity"],
+        name: "晨曦淺焙",
+        description: "明亮帶柑橘調的衣索比亞耶加雪菲淺焙，蜂蜜尾韻。單一產區。",
+        tags: ["淺焙", "單品", "衣索比亞", "果香"],
         imageUrl: "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=400",
         variants: [
-          { sku: "SUN-250", attrs: { size: "250g" }, price: 1800, onHand: 40 },
-          { sku: "SUN-1KG", attrs: { size: "1kg" }, price: 6200, onHand: 12 },
+          { sku: "SUN-250", attrs: { 規格: "250 克" }, price: 1800, onHand: 40 },
+          { sku: "SUN-1KG", attrs: { 規格: "1 公斤" }, price: 6200, onHand: 12 },
         ],
       },
       {
-        name: "Midnight Roast",
-        description:
-          "Deep, smoky dark roast with cocoa and toasted walnut. Blend of Sumatra and Brazil. Pairs well with milk.",
-        tags: ["dark-roast", "blend", "chocolatey", "bold"],
+        name: "深夜深焙",
+        description: "煙燻濃郁的深焙配方，可可與核桃調性。蘇門答臘與巴西混豆，加奶極為合拍。",
+        tags: ["深焙", "配方", "巧克力", "醇厚"],
         imageUrl: "https://images.unsplash.com/photo-1497636577773-f1231844b336?w=400",
         variants: [
-          { sku: "MID-250", attrs: { size: "250g" }, price: 1700, onHand: 0 },
-          { sku: "MID-1KG", attrs: { size: "1kg" }, price: 5800, onHand: 8 },
+          { sku: "MID-250", attrs: { 規格: "250 克" }, price: 1700, onHand: 0 },
+          { sku: "MID-1KG", attrs: { 規格: "1 公斤" }, price: 5800, onHand: 8 },
         ],
       },
       {
-        name: "Decaf Daydream",
-        description:
-          "Swiss-water decaffeinated medium roast. Smooth, balanced, with caramel sweetness. Great after dinner.",
-        tags: ["decaf", "medium-roast", "smooth"],
+        name: "白日夢低咖啡因",
+        description: "瑞士水處理低咖啡因中焙。順口、平衡，焦糖甜韻。晚餐後的好夥伴。",
+        tags: ["低咖啡因", "中焙", "順口"],
         imageUrl: "https://images.unsplash.com/photo-1442550528053-c431ecb55509?w=400",
-        variants: [{ sku: "DEC-250", attrs: { size: "250g" }, price: 1900, onHand: 25 }],
+        variants: [{ sku: "DEC-250", attrs: { 規格: "250 克" }, price: 1900, onHand: 25 }],
       },
       {
-        name: "Cold Brew Concentrate",
-        description:
-          "Slow-steeped 18-hour cold brew, 2x strength. Just add water or milk over ice. Made fresh weekly.",
-        tags: ["cold-brew", "ready-to-drink", "summer"],
+        name: "冷萃濃縮液",
+        description: "18 小時慢萃冷萃，2 倍濃度。加冰水或牛奶即可。每週新鮮製作。",
+        tags: ["冷萃", "即飲", "夏日"],
         imageUrl: "https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=400",
         variants: [
-          { sku: "CB-500", attrs: { size: "500ml" }, price: 1400, onHand: 30 },
-          { sku: "CB-1L", attrs: { size: "1L" }, price: 2400, onHand: 18 },
+          { sku: "CB-500", attrs: { 規格: "500 毫升" }, price: 1400, onHand: 30 },
+          { sku: "CB-1L", attrs: { 規格: "1 公升" }, price: 2400, onHand: 18 },
         ],
       },
       {
-        name: "Glass Pour-Over Kit",
-        description:
-          "Hand-blown glass dripper, server, and reusable steel filter. Everything you need for a clean, bright cup.",
-        tags: ["gear", "pour-over", "gift"],
+        name: "玻璃手沖組",
+        description: "手吹玻璃濾杯、下壺與不鏽鋼濾網。沖煮乾淨明亮的一杯所需的一切。",
+        tags: ["器具", "手沖", "禮物"],
         imageUrl: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400",
-        variants: [{ sku: "POK-V60", attrs: { kit: "V60" }, price: 4200, onHand: 6 }],
+        variants: [{ sku: "POK-V60", attrs: { 規格: "V60" }, price: 4200, onHand: 6 }],
       },
     ];
 
@@ -222,10 +215,10 @@ class Store {
       this.knowledgeChunks.push({
         id: randomUUID(),
         merchantId: merchant.id,
-        docId: product.id, // reusing for simplicity in mock
+        docId: product.id,
         title: product.name,
         kind: "product",
-        content: `${product.name}\n${product.description}\nTags: ${product.tags.join(", ")}`,
+        content: `${product.name}\n${product.description}\n標籤：${product.tags.join("、")}`,
       });
     }
 
@@ -233,7 +226,7 @@ class Store {
       {
         id: randomUUID(),
         merchantId: merchant.id,
-        name: "Free shipping over $50",
+        name: "滿 NT$ 1500 免運",
         kind: "threshold",
         config: { min_subtotal_cents: 5000, kind: "free_shipping" },
         active: true,
@@ -241,7 +234,7 @@ class Store {
       {
         id: randomUUID(),
         merchantId: merchant.id,
-        name: "FIRST10 — 10% off first order",
+        name: "FIRST10 — 首次下單九折",
         kind: "code",
         config: { code: "FIRST10", percent: 10 },
         active: true,
@@ -250,28 +243,28 @@ class Store {
 
     const kbDocs = [
       {
-        title: "Shipping policy",
+        title: "運送政策",
         kind: "policy",
         content:
-          "We ship within 1 business day from Portland, OR. Standard shipping is $6 flat or free on orders over $50. International shipping available to Canada, UK, and EU.",
+          "我們從台北倉庫出貨，下單後一個工作日內寄出。標準運費為 NT$180，滿 NT$1500 免運。國際運送目前支援港澳、日本與新加坡。",
       },
       {
-        title: "Returns policy",
+        title: "退換貨政策",
         kind: "policy",
         content:
-          "If your beans aren't what you hoped for, email us within 14 days for a full refund or replacement. No need to ship them back — we trust you.",
+          "若收到的咖啡豆不如預期，請於 14 天內來信說明，我們會全額退款或補寄。不需寄回 — 我們相信你。",
       },
       {
-        title: "Our story",
+        title: "品牌故事",
         kind: "brand",
         content:
-          "Demo Coffee Co. was started in 2018 by two siblings who got obsessed with single-origin lots while traveling Ethiopia. We roast in small batches every Tuesday and ship within 24 hours.",
+          "示範咖啡由兩位姐弟於 2018 年創立。在衣索比亞旅行時對單一產區深深著迷，回台後決定每週二小批量烘焙，並於 24 小時內出貨。",
       },
       {
-        title: "Brewing FAQ",
+        title: "沖煮建議",
         kind: "faq",
         content:
-          "We recommend a 1:16 ratio (60g beans per liter of water) for pour-over. For French press, use coarser grind and a 4-minute steep. Espresso lovers: try Midnight Roast at 18g in / 36g out / 28s.",
+          "手沖建議比例 1:16（每公升水配 60 克豆）。法式濾壓壺則用粗研磨、悶蒸 4 分鐘。義式濃縮愛好者：可試試「深夜深焙」18 克進、36 克出、28 秒。",
       },
     ];
 
@@ -286,48 +279,47 @@ class Store {
       });
     }
 
-    // Pre-seed a few sample conversations to make the Insights page meaningful immediately.
     const sampleChats: Array<{ status: Conversation["status"]; turns: Array<{ role: Message["role"]; text: string }> }> = [
       {
         status: "closed",
         turns: [
-          { role: "user", text: "Do you have any sage green colored bags? I love that color." },
-          { role: "assistant", text: "We don't currently offer sage green packaging. Our bags are all kraft brown. I'll pass this along to the team!" },
+          { role: "user", text: "你們有鼠尾草綠的包裝嗎？我很喜歡那個顏色。" },
+          { role: "assistant", text: "目前包裝統一是牛皮紙原色，沒有鼠尾草綠。我會把這個建議轉達給團隊！" },
         ],
       },
       {
         status: "closed",
         turns: [
-          { role: "user", text: "Why is shipping $6? That seems high for just a bag of coffee." },
-          { role: "assistant", text: "Standard shipping is $6 — but it's free on orders over $50. Want me to suggest a few options to qualify?" },
+          { role: "user", text: "為什麼運費要 NT$180？只是一袋咖啡豆有點貴。" },
+          { role: "assistant", text: "標準運費是 NT$180，不過滿 NT$1500 免運。要不要看看再加一袋的選擇？" },
         ],
       },
       {
         status: "closed",
         turns: [
-          { role: "user", text: "Can I get something fruity but not too acidic?" },
-          { role: "assistant", text: "Sunrise Blend has bright orange peel notes but a soft honeyed finish — not sharp. Want to try the 250g?" },
+          { role: "user", text: "想要果香但又不要太酸的，有什麼推薦？" },
+          { role: "assistant", text: "「晨曦淺焙」帶有明亮的橙皮香，但尾韻是柔和的蜂蜜甜，不會尖銳。要試試 250 克裝嗎？" },
         ],
       },
       {
         status: "closed",
         turns: [
-          { role: "user", text: "Looking for a sage green sweater for fall" },
-          { role: "assistant", text: "I'm a coffee assistant, not apparel — but if you're brewing while wearing one, may I suggest Midnight Roast?" },
+          { role: "user", text: "找一件秋天穿的鼠尾草綠毛衣" },
+          { role: "assistant", text: "我是咖啡助理，幫不上毛衣的忙。但若你想邊喝邊穿，「深夜深焙」很搭秋日。" },
         ],
       },
       {
         status: "closed",
         turns: [
-          { role: "user", text: "Do you ship to Australia?" },
-          { role: "assistant", text: "Right now we ship to Canada, UK, and EU. Not Australia yet — I'll note the interest." },
+          { role: "user", text: "可以寄到澳洲嗎？" },
+          { role: "assistant", text: "目前只支援港澳、日本與新加坡，澳洲還沒開放。我會把需求記下來。" },
         ],
       },
       {
         status: "closed",
         turns: [
-          { role: "user", text: "Honestly your product descriptions are confusing. What does 'single-origin' mean?" },
-          { role: "assistant", text: "Fair! Single-origin means all the beans come from one farm or region — so the flavor reflects that specific place. Happy to clarify anywhere else." },
+          { role: "user", text: "老實說你們的商品說明有點難懂。「單一產區」是什麼意思？" },
+          { role: "assistant", text: "好問題！單一產區指所有豆子都來自同一個農場或地區 — 風味會反映那個特定地點。需要我說明其他名詞嗎？" },
         ],
       },
     ];
