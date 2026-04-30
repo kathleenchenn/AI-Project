@@ -321,6 +321,49 @@ function ToolPart({ part }: { part: ToolPartLike }) {
     );
   }
 
+  if (name === "verifyCoupon") {
+    const v = out as
+      | {
+          valid: true;
+          code: string;
+          label: string;
+          estimatedSavingsCents: number;
+          remainingUses: number | null;
+          expiresAt: string | null;
+        }
+      | { valid: false; code: string; reason: string; message: string };
+    if (v.valid) {
+      return (
+        <div className="border border-[--color-ok] bg-[--color-ok]/5 p-3">
+          <div className="flex items-center gap-2 label">
+            <Badge variant="ok">優惠碼有效</Badge>
+            <span className="num">{v.code}</span>
+          </div>
+          <div className="mt-2 text-[14px]">
+            {v.label}
+            {v.estimatedSavingsCents > 0 && (
+              <span className="ml-2 text-[--color-fg-soft]">
+                預估折抵 {formatPrice(v.estimatedSavingsCents)}
+              </span>
+            )}
+          </div>
+          <div className="mt-1 label num">
+            {v.expiresAt && <span>到期 {new Date(v.expiresAt).toLocaleDateString("zh-Hant")}</span>}
+            {v.remainingUses !== null && (
+              <span className="ml-3">剩餘 {v.remainingUses} 次</span>
+            )}
+          </div>
+        </div>
+      );
+    }
+    return (
+      <div className="border border-[--color-warn] bg-[--color-warn]/5 p-3 text-[13px] text-[--color-warn]">
+        <Badge variant="warn">優惠碼無效</Badge>
+        <span className="ml-2">{v.message}</span>
+      </div>
+    );
+  }
+
   if (name === "createOrder") {
     const v = out as { ok?: boolean; orderId?: string; totalCents?: number; error?: string };
     if (v.error) return <Badge variant="warn">{v.error === "empty_cart" ? "購物車是空的" : v.error}</Badge>;
@@ -349,6 +392,7 @@ function labelFor(name: string) {
     case "viewCart": return "讀取購物車中";
     case "createOrder": return "下單中";
     case "getApplicableDiscounts": return "查詢優惠中";
+    case "verifyCoupon": return "驗證優惠碼中";
     case "requestHumanHandoff": return "聯繫專員中";
     default: return name;
   }
@@ -360,6 +404,8 @@ type ProductOut = {
   description: string | null;
   tags: string[];
   imageUrl: string | null;
+  category?: string;
+  allergens?: string[];
   variants: Array<{
     id: string;
     sku: string;
@@ -397,6 +443,11 @@ function ProductCard({ product }: { product: ProductOut }) {
         {product.description && (
           <p className="mt-1.5 line-clamp-2 text-[12px] leading-relaxed text-[--color-fg-faint]">
             {product.description}
+          </p>
+        )}
+        {product.allergens && product.allergens.length > 0 && (
+          <p className="mt-1.5 text-[11px] text-[--color-warn]">
+            過敏原：{product.allergens.join("、")}
           </p>
         )}
         <div className="mt-3 flex items-end justify-between border-t border-[--color-rule] pt-2">

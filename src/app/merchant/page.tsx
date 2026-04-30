@@ -2,6 +2,16 @@ import * as repo from "@/db/repo";
 import { Badge } from "@/components/ui/badge";
 import { formatPrice } from "@/lib/cn";
 
+function categoryLabel(c: string) {
+  switch (c) {
+    case "coffee": return "咖啡豆";
+    case "dessert": return "甜點";
+    case "beverage": return "即飲";
+    case "gear": return "器具";
+    default: return c;
+  }
+}
+
 export default function CatalogPage() {
   const slug = process.env.NEXT_PUBLIC_DEMO_MERCHANT_SLUG ?? "demo";
   const merchant = repo.getMerchantBySlug(slug);
@@ -30,8 +40,9 @@ export default function CatalogPage() {
           <tr className="border-b border-[--color-fg] text-left">
             <th className="py-3 pr-4 label">編號</th>
             <th className="py-3 pr-4 label">名稱</th>
+            <th className="py-3 pr-4 label">類別</th>
             <th className="py-3 pr-4 label">標籤</th>
-            <th className="py-3 pr-4 label">規格</th>
+            <th className="py-3 pr-4 label">過敏原</th>
             <th className="py-3 pr-4 label">起價</th>
             <th className="py-3 pr-4 label text-right">庫存</th>
           </tr>
@@ -57,13 +68,18 @@ export default function CatalogPage() {
                   )}
                 </td>
                 <td className="py-5 pr-4 align-top">
+                  <Badge variant="outline">{categoryLabel(p.category)}</Badge>
+                </td>
+                <td className="py-5 pr-4 align-top">
                   <div className="flex flex-wrap gap-1">
-                    {p.tags.map((t) => (
+                    {p.tags.slice(0, 3).map((t) => (
                       <Badge key={t} variant="outline">{t}</Badge>
                     ))}
                   </div>
                 </td>
-                <td className="py-5 pr-4 align-top num text-[12px]">{vs.length}</td>
+                <td className="py-5 pr-4 align-top text-[11px] text-[--color-fg-faint]">
+                  {p.allergens.length ? p.allergens.join("、") : "—"}
+                </td>
                 <td className="py-5 pr-4 align-top num text-[12px]">{formatPrice(minPrice)}</td>
                 <td className="py-5 pr-4 align-top text-right">
                   <Badge variant={total === 0 ? "warn" : total < 10 ? "outline" : "ok"}>

@@ -9,6 +9,8 @@ export type Merchant = {
   brandVoice: string | null;
 };
 
+export type ProductCategory = "coffee" | "dessert" | "gear" | "beverage";
+
 export type Product = {
   id: string;
   merchantId: string;
@@ -17,6 +19,8 @@ export type Product = {
   tags: string[];
   status: "active" | "draft" | "archived";
   imageUrl: string | null;
+  category: ProductCategory;
+  allergens: string[];
   createdAt: string;
 };
 
@@ -93,6 +97,19 @@ export type Order = {
   createdAt: string;
 };
 
+export type Coupon = {
+  id: string;
+  merchantId: string;
+  code: string;
+  discountType: "percent" | "fixed";
+  value: number; // percent (0-100) for percent, cents for fixed
+  expiresAt: string | null; // ISO date; null = never expires
+  usageLimit: number | null; // null = unlimited
+  usedCount: number;
+  active: boolean;
+  notes: string | null;
+};
+
 export type Insight = {
   id: string;
   merchantId: string;
@@ -117,6 +134,7 @@ class Store {
   cartItems: CartItem[] = [];
   orders: Order[] = [];
   insights: Insight[] = [];
+  coupons: Coupon[] = [];
 
   constructor() {
     this.seed();
@@ -138,10 +156,13 @@ class Store {
       description: string;
       tags: string[];
       imageUrl?: string;
+      category: ProductCategory;
+      allergens?: string[];
       variants: Array<{ sku: string; attrs: Record<string, string>; price: number; onHand: number }>;
     }> = [
       {
         name: "晨曦淺焙",
+        category: "coffee",
         description:
           "明亮帶柑橘調的衣索比亞耶加雪菲淺焙，蜂蜜尾韻。單一產區。風味細緻，最適合手沖、美式黑咖啡，能完整呈現果酸與花香。",
         tags: ["淺焙", "單品", "衣索比亞", "果香", "美式", "黑咖啡", "手沖", "聰明濾杯", "酸質明亮", "早晨"],
@@ -153,6 +174,7 @@ class Store {
       },
       {
         name: "深夜深焙",
+        category: "coffee",
         description:
           "煙燻濃郁的深焙配方，可可與核桃調性。蘇門答臘與巴西混豆，加奶極為合拍。最推薦做拿鐵、卡布奇諾、瑪奇朵等義式奶咖，也可萃取濃縮咖啡。",
         tags: ["深焙", "配方", "巧克力", "醇厚", "拿鐵", "卡布奇諾", "瑪奇朵", "義式", "濃縮", "espresso", "牛奶", "奶咖"],
@@ -164,6 +186,7 @@ class Store {
       },
       {
         name: "白日夢低咖啡因",
+        category: "coffee",
         description:
           "瑞士水處理低咖啡因中焙。順口、平衡，焦糖甜韻。晚餐後的好夥伴，孕婦、夜班、午後想小憩前都適合。手沖或加奶皆宜。",
         tags: ["低咖啡因", "中焙", "順口", "晚餐後", "夜晚", "孕婦", "焦糖", "平衡"],
@@ -172,6 +195,7 @@ class Store {
       },
       {
         name: "冷萃濃縮液",
+        category: "beverage",
         description:
           "18 小時慢萃冷萃，2 倍濃度。加冰水或牛奶即可。每週新鮮製作。最適合炎夏、辦公室、外出攜帶；可做冰拿鐵、冰美式、加氣泡水做冷萃通寧。",
         tags: ["冷萃", "即飲", "夏日", "冰飲", "冰美式", "冰拿鐵", "辦公室", "外帶"],
@@ -183,11 +207,45 @@ class Store {
       },
       {
         name: "玻璃手沖組",
+        category: "gear",
         description:
           "手吹玻璃濾杯、下壺與不鏽鋼濾網。沖煮乾淨明亮的一杯所需的一切。送禮、入門、升級主力沖煮器材皆適合。",
         tags: ["器具", "手沖", "禮物", "V60", "新手", "玻璃", "送禮"],
         imageUrl: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400",
         variants: [{ sku: "POK-V60", attrs: { 規格: "V60" }, price: 4200, onHand: 6 }],
+      },
+      {
+        name: "焦糖海鹽布朗尼",
+        category: "dessert",
+        description:
+          "70% 黑巧克力布朗尼，淋上自製焦糖醬與一撮粗海鹽。外酥內軟，搭深焙咖啡或冷萃皆好。每日現烤，當日出貨。",
+        tags: ["甜點", "布朗尼", "巧克力", "焦糖", "海鹽", "搭咖啡", "下午茶"],
+        imageUrl: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=400",
+        allergens: ["小麥", "蛋", "奶", "堅果（可能微量）"],
+        variants: [
+          { sku: "BRW-1", attrs: { 規格: "單顆" }, price: 1200, onHand: 18 },
+          { sku: "BRW-6", attrs: { 規格: "六入禮盒" }, price: 6200, onHand: 5 },
+        ],
+      },
+      {
+        name: "伯爵紅茶餅乾",
+        category: "dessert",
+        description:
+          "蘇格蘭奶油酥餅，揉入研磨伯爵茶葉。佛手柑香氣明顯，配淺焙咖啡或熱拿鐵都很合。手工現烤，三天內食用最佳。",
+        tags: ["甜點", "餅乾", "伯爵茶", "奶油", "搭咖啡", "下午茶", "送禮"],
+        imageUrl: "https://images.unsplash.com/photo-1568051243851-f9b136146e97?w=400",
+        allergens: ["小麥", "奶"],
+        variants: [{ sku: "EARL-8", attrs: { 規格: "八片裝" }, price: 2800, onHand: 14 }],
+      },
+      {
+        name: "生酮杏仁瑪德蓮",
+        category: "dessert",
+        description:
+          "用杏仁粉與赤藻糖醇做的低醣瑪德蓮，無麩質、無精緻糖。檸檬皮屑增添清香。生酮、低碳、輕食族群皆適合。",
+        tags: ["甜點", "瑪德蓮", "生酮", "無麩質", "低糖", "杏仁", "檸檬"],
+        imageUrl: "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=400",
+        allergens: ["蛋", "杏仁（堅果）"],
+        variants: [{ sku: "MAD-6", attrs: { 規格: "六入" }, price: 2400, onHand: 9 }],
       },
     ];
 
@@ -200,6 +258,8 @@ class Store {
         tags: p.tags,
         status: "active",
         imageUrl: p.imageUrl ?? null,
+        category: p.category,
+        allergens: p.allergens ?? [],
         createdAt: new Date().toISOString(),
       };
       this.products.push(product);
@@ -217,13 +277,16 @@ class Store {
         this.inventory.set(variant.id, { variantId: variant.id, onHand: v.onHand, reserved: 0 });
       }
 
+      const allergensLine = product.allergens.length
+        ? `\n過敏原：${product.allergens.join("、")}`
+        : "";
       this.knowledgeChunks.push({
         id: randomUUID(),
         merchantId: merchant.id,
         docId: product.id,
         title: product.name,
         kind: "product",
-        content: `${product.name}\n${product.description}\n標籤：${product.tags.join("、")}`,
+        content: `${product.name}（${product.category}）\n${product.description}\n標籤：${product.tags.join("、")}${allergensLine}`,
       });
     }
 
@@ -243,6 +306,50 @@ class Store {
         kind: "code",
         config: { code: "FIRST10", percent: 10 },
         active: true,
+      }
+    );
+
+    const future = (days: number) =>
+      new Date(Date.now() + days * 24 * 3600 * 1000).toISOString();
+    const past = (days: number) =>
+      new Date(Date.now() - days * 24 * 3600 * 1000).toISOString();
+
+    this.coupons.push(
+      {
+        id: randomUUID(),
+        merchantId: merchant.id,
+        code: "WELCOME15",
+        discountType: "percent",
+        value: 15,
+        expiresAt: future(30),
+        usageLimit: 100,
+        usedCount: 12,
+        active: true,
+        notes: "新客專屬，全店適用",
+      },
+      {
+        id: randomUUID(),
+        merchantId: merchant.id,
+        code: "DESSERT100",
+        discountType: "fixed",
+        value: 10000, // NT$100 off
+        expiresAt: future(7),
+        usageLimit: 50,
+        usedCount: 5,
+        active: true,
+        notes: "甜點滿三件折 NT$100",
+      },
+      {
+        id: randomUUID(),
+        merchantId: merchant.id,
+        code: "EXPIRED20",
+        discountType: "percent",
+        value: 20,
+        expiresAt: past(3),
+        usageLimit: null,
+        usedCount: 8,
+        active: true,
+        notes: "已過期的測試券",
       }
     );
 

@@ -61,6 +61,8 @@ export function hydrateProduct(p: Product) {
     description: p.description,
     tags: p.tags,
     imageUrl: p.imageUrl,
+    category: p.category,
+    allergens: p.allergens,
     variants: variants.map((v) => ({
       id: v.id,
       sku: v.sku,
@@ -292,6 +294,76 @@ export function retrieveContext(merchantId: string, query: string, k = 6) {
 export function formatContext(hits: ReturnType<typeof retrieveContext>) {
   if (hits.length === 0) return "(no retrieved context)";
   return hits.map((h, i) => `[${i + 1}] (${h.source}) ${h.title}\n${h.content}`).join("\n\n");
+}
+
+// ---------- Coupons ----------
+
+export type CouponVerifyResult =
+  | {
+      valid: true;
+      code: string;
+      discountType: "percent" | "fixed";
+      value: number;
+      label: string; // human-readable e.g. "15% off" or "NT$100 off"
+      estimatedSavingsCents: number;
+      remainingUses: number | null;
+      expiresAt: string | null;
+    }
+  | {
+      valid: false;
+      code: string;
+      reason: "not_found" | "inactive" | "expired" | "exhausted";
+      message: string;
+    };
+
+export function listCoupons(merchantId: string) {
+  return getStore().coupons.filter((c) => c.merchantId === merchantId);
+}
+
+export function verifyCoupon(merchantId: string, rawCode: string, cartSubtotalCents = 0): CouponVerifyResult {
+  const code = rawCode.trim().toUpperCase();
+  const found = getStore().coupons.find(
+    (c) => c.merchantId === merchantId && c.code.toUpperCase() === code
+  );
+
+  if (!found) {
+    return { valid: false, code, reason: "not_found", message: `找不到優惠碼「${code}」。` };
+  }
+  if (!found.active) {
+    return { valid: false, code, reason: "inactive", message: `優惠碼「${code}」目前已停用。` };
+  }
+  if (found.expiresAt && new Date(found.expiresAt).getTime() < Date.now()) {
+    return {
+      valid: false,
+      code,
+      reason: "expired",
+      message: `優惠碼「${code}」已於 ${new Date(found.expiresAt).toLocaleDateString("zh-Hant")} 過期。`,
+    };
+  }
+  if (found.usageLimit !== null && found.usedCount >= found.usageLimit) {
+    return { valid: false, code, reason: "exhausted", message: `優惠碼「${code}」的使用次數已達上限。` };
+  }
+
+  const estimatedSavingsCents =
+    found.discountType === "percent"
+      ? Math.round(cartSubtotalCents * (found.value / 100))
+      : Math.min(found.value, cartSubtotalCents);
+
+  const label =
+    found.discountType === "percent"
+      ? `全單 ${found.value}% 折扣`
+      : `折抵 NT$${(found.value / 100).toFixed(0)}`;
+
+  return {
+    valid: true,
+    code: found.code,
+    discountType: found.discountType,
+    value: found.value,
+    label,
+    estimatedSavingsCents,
+    remainingUses: found.usageLimit === null ? null : found.usageLimit - found.usedCount,
+    expiresAt: found.expiresAt,
+  };
 }
 
 // ---------- Insights ----------

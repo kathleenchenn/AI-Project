@@ -14,7 +14,12 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
   const merchant = requireMerchant(slug);
 
   const body = (await req.json()) as { messages: UIMessage[]; conversationId?: string; cartId?: string };
-  const userMessages = body.messages ?? [];
+
+  // Memory: keep the conversation stateful by passing prior turns back to Gemini.
+  // Cap at the last 15 messages so token cost stays bounded on long sessions.
+  const HISTORY_LIMIT = 15;
+  const allMessages = body.messages ?? [];
+  const userMessages = allMessages.slice(-HISTORY_LIMIT);
 
   const conversation = repo.ensureConversation(merchant.id, body.conversationId);
   const cart = repo.ensureCart(merchant.id, conversation.id, body.cartId);
@@ -68,6 +73,9 @@ function buildSystemPrompt(name: string, voice: string, context: string, hasImag
 - 在建議「加入購物車」之前，必須先呼叫 \`checkInventory\` 確認該規格的庫存。
 - 顧客要求比較商品時，呼叫 \`compareProducts\` 並呈現結果。
 - 顧客問「有什麼優惠嗎」時，呼叫 \`getApplicableDiscounts\`，並依工具結果原文回答。
+- 顧客提到、輸入或詢問任何優惠碼（例如「我有 WELCOME15」「FIRST10 還能用嗎？」），**必須先呼叫 \`verifyCoupon\`** 驗證後再回覆，不要直接接受或描述任何代碼。
+- 商品分為 coffee（咖啡豆）、dessert（甜點）、beverage（即飲）、gear（器具）四個類別。顧客若提到甜點、餅乾、生酮、過敏原，請優先搜尋 dessert 類；提到禮物或新手裝備，留意 gear 類。
+- 顧客若有過敏疑慮，務必查看商品的 allergens 欄位再回答；不要憑印象判斷。
 - 若不清楚，僅問一個澄清問題。若無法協助（退款、客訴等），呼叫 \`requestHumanHandoff\`。
 
 ${hasImage ? `照片輸入（重要）：

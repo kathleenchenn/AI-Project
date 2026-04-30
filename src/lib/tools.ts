@@ -117,6 +117,18 @@ export function buildTools(deps: ToolDeps) {
       },
     }),
 
+    verifyCoupon: tool({
+      description:
+        "Verify a coupon code. Returns whether it is valid (active, not expired, has uses remaining) along with the discount type and the estimated savings against the current cart. ALWAYS call this when a customer mentions or types a coupon code — never accept or describe a code without verifying first.",
+      inputSchema: z.object({
+        code: z.string().describe("The coupon code as the customer wrote it (case-insensitive)"),
+      }),
+      execute: async ({ code }) => {
+        const cart = repo.getCart(deps.cartId);
+        return repo.verifyCoupon(deps.merchantId, code, cart.subtotalCents);
+      },
+    }),
+
     requestHumanHandoff: tool({
       description:
         "Hand the conversation to a human merchant. Use when the customer explicitly asks for a human, or for refunds/complaints.",
